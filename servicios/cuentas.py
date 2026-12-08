@@ -20,7 +20,7 @@ from sqlalchemy.exc import DBAPIError, IntegrityError
 from Database.database import db
 from Models.models import Usuario, Alumno, Profesor, Empresa, Auditoria
 from Controllers.authController import bcrypt
-from Controllers.postulacionesController import SEMESTRES, TELEFONO_RE
+from Controllers.postulacionesController import SEMESTRES, TELEFONO_RE, MENSAJE_TELEFONO
 
 ROLES = ('Alumno', 'Profesor', 'Empresa', 'Administrador')
 # Desde la web nunca se crean administradores: solo con `flask crear-usuario`
@@ -125,7 +125,7 @@ def preparar_cuenta(rol, datos, password, roles_permitidos=ROLES, password_confi
         if not datos['matricula']:
             raise ErrorCuenta('La matrícula es obligatoria para un Alumno.', 'matricula')
         if datos['telefono'] and not TELEFONO_RE.match(datos['telefono']):
-            raise ErrorCuenta('Teléfono no válido.', 'telefono')
+            raise ErrorCuenta(MENSAJE_TELEFONO, 'telefono')
         if datos['semestre'] and datos['semestre'] not in SEMESTRES:
             raise ErrorCuenta('Cuatrimestre no válido.', 'semestre')
     if rol == 'Profesor' and not datos['num_empleado']:

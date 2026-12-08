@@ -4,6 +4,17 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Mensaje claro para un teléfono inválido (2026-11-12)
+
+#### Cambiado
+- **El aviso del navegador explica el formato del teléfono.** Antes Edge y Chrome mostraban el genérico «Hazlo coincidir con el formato solicitado». Ahora dicen: «Escribe un teléfono de 8 a 30 caracteres, solo con números, espacios, +, ( ) y -. Ej. 81 1234 5678». El mensaje se pone al escribir y también justo antes de enviar, para cubrir valores cargados por código (como el teléfono precargado del alumno), y se quita al corregirlo. No cambia qué teléfonos se aceptan. — `Frontend/js/telefono.js` (nuevo), `Frontend/buzon.html`, `Frontend/nueva-cuenta.html`
+- El campo de teléfono de ambos formularios tiene ese mismo texto en `title` (ayuda al pasar el mouse).
+- **El servidor responde el mismo texto** en lugar de «Teléfono no válido», al postularse y al crear una cuenta (sigue marcando el campo `telefono`). El texto vive en `MENSAJE_TELEFONO`, junto a `TELEFONO_RE`. — `Controllers/postulacionesController.py`, `servicios/cuentas.py`
+
+#### Pruebas
+- Las dos páginas cargan `js/telefono.js` antes de su script y el campo tiene el `title`; el script usa el mismo texto que el servidor; postularse y crear cuenta con un teléfono inválido responden ese mensaje. — `tests/test_patrones_html.py`
+- Verificado en Edge (local): con «abc» el aviso muestra el mensaje nuevo y el formulario no se envía (también con un valor puesto por código, sin escribirlo); con un teléfono válido la postulación y la cuenta se crean; sin errores en la consola.
+
 ### Corregido: validación del teléfono en el navegador (2026-11-12)
 
 #### Corregido

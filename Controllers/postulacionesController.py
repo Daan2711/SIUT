@@ -24,6 +24,9 @@ FIRMA_PDF = b'%PDF-'
 # sigue siendo "semestre" (columna alumnos.semestre en Neon) por compatibilidad.
 SEMESTRES = tuple(f'{n}° cuatrimestre' for n in range(1, 12)) + ('Egresado(a)',)
 TELEFONO_RE = re.compile(r'^[0-9+() -]{8,30}$')
+# Mismo texto que muestra el navegador (Frontend/js/telefono.js y el title del campo)
+MENSAJE_TELEFONO = ('Escribe un teléfono de 8 a 30 caracteres, solo con números, '
+                    'espacios, +, ( ) y -. Ej. 81 1234 5678')
 
 LIMITES = {
     'habilidades': 1200, 'experiencia': 2000, 'mensaje': 1500,
@@ -95,7 +98,7 @@ def crear_postulacion():
         if len(campos[campo]) > limite:
             return _error(f'El campo {campo} excede {limite} caracteres', 400)
     if not TELEFONO_RE.match(campos['telefono']):
-        return _error('Teléfono no válido', 400)
+        return _error(MENSAJE_TELEFONO, 400)
     if campos['semestre'] not in SEMESTRES:
         return _error('Cuatrimestre no válido', 400)
 
