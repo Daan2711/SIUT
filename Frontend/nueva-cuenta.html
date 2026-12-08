@@ -84,7 +84,7 @@
           <label>Cuatrimestre <span class="opcional">(opcional)</span>
             <select name="semestre" id="semestre"><option value="">Sin especificar</option></select>
           </label>
-          <label>Teléfono <span class="opcional">(opcional)</span><input name="telefono" type="tel" maxlength="30" pattern="[0-9+\(\) \-]{8,30}" autocomplete="off"></label>
+          <label>Teléfono <span class="opcional">(opcional)</span><input name="telefono" type="tel" maxlength="30" pattern="[0-9+\(\) \-]{8,30}" title="Escribe un teléfono de 8 a 30 caracteres, solo con números, espacios, +, ( ) y -. Ej. 81 1234 5678" autocomplete="off"></label>
         </div>
 
         <div class="form-grid" data-rol="Profesor" hidden>
@@ -111,6 +111,7 @@
 
   <script src="js/csrf.js"></script>
   <script src="js/mostrar-password.js"></script>
+  <script src="js/telefono.js"></script>
   <script src="js/nueva-cuenta.js"></script>
   <script src="js/nav.js"></script>
 </body>
