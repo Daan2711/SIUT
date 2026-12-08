@@ -4,6 +4,18 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Seguridad: Flask y Werkzeug actualizados (2026-12-07)
+
+#### Seguridad
+- **Flask 3.1.0 → 3.1.3 y Werkzeug 3.1.3 → 3.1.9** (correcciones dentro de la misma versión 3.1). Eliminan las vulnerabilidades que reportó `pip-audit`. — `requirements.txt`
+  - Flask PYSEC-2026-2151: faltaba la cabecera `Vary: Cookie` cuando la sesión se consulta con `in`, como hace SIUT (`'usuario_id' in session`). Ya estaba mitigada porque el HTML y la API se envían con `Cache-Control: no-store`.
+  - Flask PYSEC-2026-1377: firma con una clave vieja si se usa `SECRET_KEY_FALLBACKS`. SIUT no la usa.
+  - Werkzeug PYSEC-2026-2046, -2044, -2320 y -4312: nombres especiales de Windows (`CON`, `NUL:`…) dejaban colgado `send_from_directory`. Solo afectaba al servidor local en Windows; producción corre en Linux.
+
+#### Pruebas
+- Las 540 pruebas pasan con las versiones nuevas; `pip check` no reporta conflictos y `pip-audit -r requirements.txt` ya no encuentra vulnerabilidades conocidas.
+- Pendiente aparte: pytest 8.4.2 tiene PYSEC-2026-1845 (`/tmp/pytest-of-{usuario}` en UNIX). Es solo de desarrollo y no aplica en Windows; se actualizará en otro cambio.
+
 ### Corregido: prueba del diagnóstico en Windows (2026-12-07)
 
 #### Corregido
