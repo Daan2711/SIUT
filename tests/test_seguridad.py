@@ -149,10 +149,14 @@ def test_archivos_eliminados_ya_no_existen(alumno, pagina):
 
 # --- Inscripción a eventos ----------------------------------------------------
 def test_eventos_del_inicio_llevan_a_la_inscripcion(alumno):
+    # Los eventos ya no están escritos en el HTML: vienen de /api/dashboard y
+    # js/inicio.js arma el enlace a inscripcion.html?evento=<título>
     texto = alumno.get('/index.html').get_data(as_text=True)
     for evento in ('Hackathon', 'UT%20Canta%202026', 'Club%20M%C3%BAsica'):
-        assert f'href="inscripcion.html?evento={evento}" target="_blank" rel="noopener"' in texto
+        assert f'inscripcion.html?evento={evento}' not in texto
     assert 'href="#"' not in texto
+    script = alumno.get('/js/inicio.js').get_data(as_text=True)
+    assert 'inscripcion.html?evento=${encodeURIComponent(e.titulo)}' in script
 
 
 @pytest.mark.parametrize('pagina', ['/inscripcion.html', '/confirmacion_inscripciones.html'])

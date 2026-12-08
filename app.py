@@ -26,6 +26,7 @@ from Controllers.postulacionesController import postulaciones_bp
 from Controllers.cuentasController import cuentas_bp
 from Controllers.eventosController import eventos_bp
 from Controllers.recuperacionController import recuperacion_bp
+from Controllers.dashboardController import dashboard_bp
 
 # =========================================================================
 # SECCIÓN 2: CARGA DE CONFIGURACIONES DE ENTORNO
@@ -120,6 +121,7 @@ app.register_blueprint(postulaciones_bp)
 app.register_blueprint(cuentas_bp)
 app.register_blueprint(eventos_bp)
 app.register_blueprint(recuperacion_bp)
+app.register_blueprint(dashboard_bp)
 
 # Comandos de administración: `flask crear-usuario` (ver comandos.py)
 from comandos import crear_usuario  # noqa: E402
@@ -131,12 +133,15 @@ app.cli.add_command(crear_usuario)
 # =========================================================================
 # Toda página .html exige sesión salvo estas. Las de reclutador exigen ser
 # Empresa o Administrador; las de administración, ser Administrador.
+# panel-admin.html es el «Panel» (dashboard) de Administrador y de Empresa:
+# cada uno ve solo su sección y sus datos (ver /api/dashboard).
 PAGINAS_PUBLICAS = {'/login.html'}
 PAGINAS_RECLUTADOR = {
     '/cargar-vacantes.html', '/vacantes-publicadas.html', '/postulaciones-recibidas.html',
+    '/panel-admin.html',
 }
 PAGINAS_ADMINISTRADOR = {
-    '/panel-admin.html', '/sugerencias-admin.html', '/nueva-cuenta.html',
+    '/sugerencias-admin.html', '/nueva-cuenta.html',
     '/inscripciones-eventos.html',
 }
 

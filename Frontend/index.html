@@ -36,38 +36,98 @@
       </div>
     </header>
 
-    <!-- CARRUSEL -->
-    <section class="slider">
-
-        <img id="imagenSlider"
-             src="img/1.png"
-            >
-
-    </section>
-
-    <!-- EVENTOS -->
-    <section class="contenedor">
-        <div class="cards-eventos">
-            <div class="card-evento">
-                <h3>Hackathon</h3>
-                <p>Concurso para probar tus habilidades de programación</p>
-                <a href="inscripcion.html?evento=Hackathon" target="_blank" rel="noopener">Inscríbete aquí</a>
-            </div>
-            <div class="card-evento">
-                <h3>UT Canta 2026</h3>
-                <p>¡Demuestra tu habilidad de canto!</p>
-                <a href="inscripcion.html?evento=UT%20Canta%202026" target="_blank" rel="noopener">Inscríbete aquí</a>
-            </div>
-            <div class="card-evento">
-                <h3>Club Música</h3>
-                <p>¿Tocas algún instrumento? Únete al club de música</p>
-                <a href="inscripcion.html?evento=Club%20M%C3%BAsica" target="_blank" rel="noopener">Inscríbete aquí</a>
-            </div>
+    <!-- DASHBOARD: datos reales de GET /api/dashboard (js/inicio.js) -->
+    <main id="dashboard" class="empleos-page dash" aria-busy="true">
+      <section class="empleos-hero dash-hero">
+        <div>
+          <p class="empleos-eyebrow">PORTAL UTSC</p>
+          <h1>Hola, Nombre del Alumno</h1>
+          <p data-vista="alumno">Este es el resumen de tus postulaciones y de los eventos con inscripción abierta.</p>
+          <p data-vista="profesor">Bienvenido(a) al portal de la Universidad Tecnológica de Santa Catarina.</p>
+          <p data-vista="gestion">Estás en el inicio del portal de alumnos.</p>
         </div>
-    </section>
+        <p id="fechaHoy" class="dash-fecha"></p>
+      </section>
+
+      <p id="avisoDashboard" class="dash-error" role="alert" hidden></p>
+
+      <!-- Administrador y Empresa tienen su propio Panel -->
+      <section class="dash-nota" data-vista="gestion">
+        <h2>Tu resumen está en el Panel</h2>
+        <p>Las cifras de vacantes, postulaciones y demás actividad de tu cuenta están en <a href="panel-admin.html">Panel</a>.</p>
+      </section>
+
+      <!-- ALUMNO -->
+      <section class="dash-kpis" data-vista="alumno" aria-label="Resumen">
+        <a class="dash-kpi" href="buzon.html" data-icono="empleos">
+          <span class="dash-kpi-etiqueta">Vacantes disponibles</span>
+          <strong id="kpiVacantes" class="dash-kpi-cifra dash-cargando">…</strong>
+          <span class="dash-kpi-nota">en la bolsa de empleo</span>
+        </a>
+        <a class="dash-kpi" href="buzon.html" data-icono="postulaciones">
+          <span class="dash-kpi-etiqueta">Mis postulaciones</span>
+          <strong id="kpiPostulaciones" class="dash-kpi-cifra dash-cargando">…</strong>
+          <span id="notaPostulaciones" class="dash-kpi-nota"></span>
+        </a>
+        <a class="dash-kpi" href="buzon.html" data-icono="horario">
+          <span class="dash-kpi-etiqueta">En proceso</span>
+          <strong id="kpiEnProceso" class="dash-kpi-cifra dash-cargando">…</strong>
+          <span class="dash-kpi-nota">recibidas o en revisión</span>
+        </a>
+        <a class="dash-kpi" href="#seccionEventos" data-icono="eventos">
+          <span class="dash-kpi-etiqueta">Eventos abiertos</span>
+          <strong id="kpiEventos" class="dash-kpi-cifra dash-cargando">…</strong>
+          <span class="dash-kpi-nota">con inscripción abierta</span>
+        </a>
+      </section>
+
+      <div class="dash-columnas" data-vista="alumno">
+        <section class="dash-seccion" aria-labelledby="tituloPostulaciones">
+          <div class="dash-seccion-cabecera">
+            <h2 id="tituloPostulaciones">Mis postulaciones recientes</h2>
+            <a href="buzon.html">Ver empleos</a>
+          </div>
+          <div id="listaPostulaciones"><ul class="dash-lista"><li class="dash-esqueleto"></li><li class="dash-esqueleto"></li></ul></div>
+        </section>
+        <section id="seccionEventos" class="dash-seccion" aria-labelledby="tituloEventos">
+          <div class="dash-seccion-cabecera">
+            <h2 id="tituloEventos">Eventos con inscripción abierta</h2>
+            <a href="inscripcion.html">Inscripciones</a>
+          </div>
+          <div id="listaEventos"><ul class="dash-lista"><li class="dash-esqueleto"></li><li class="dash-esqueleto"></li></ul></div>
+        </section>
+      </div>
+
+      <!-- PROFESOR: sin funciones web propias todavía; solo accesos que ya tiene -->
+      <section class="dash-nota" data-vista="profesor">
+        <h2>Tu perfil en SIUT</h2>
+        <p>Por ahora el perfil de profesor no tiene funciones propias en el portal. Desde aquí puedes ir a las secciones disponibles.</p>
+      </section>
+
+      <!-- ACCESOS RÁPIDOS (alumno y profesor) -->
+      <section aria-labelledby="tituloAccesos">
+        <h2 id="tituloAccesos" class="dash-titulo-bloque">Accesos rápidos</h2>
+        <nav class="dash-accesos" aria-label="Accesos rápidos">
+          <a class="dash-acceso" href="horario.html" data-icono="horario"><span>Mi horario<small>Clases de la semana</small></span></a>
+          <a class="dash-acceso" href="maestros.html" data-icono="maestros"><span>Maestros<small>Directorio docente</small></span></a>
+          <a class="dash-acceso" href="buzon.html" data-icono="empleos"><span>Empleos<small>Bolsa de trabajo</small></span></a>
+          <a class="dash-acceso" href="sugerencias.html" data-icono="buzon"><span>Buzón<small>Sugerencias</small></span></a>
+          <a class="dash-acceso" href="soporte.html" data-icono="soporte"><span>Soporte<small>Ayuda técnica</small></span></a>
+        </nav>
+      </section>
+
+      <!-- CARRUSEL -->
+      <section class="dash-carrusel" aria-label="Vida universitaria">
+        <div class="slider">
+          <img id="imagenSlider" src="img/1.png" alt="Vida universitaria en la UTSC">
+        </div>
+      </section>
+    </main>
 
     <script src="js/csrf.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/inicio.js"></script>
     <script src="js/nav.js"></script>
 </body>
 </html>
