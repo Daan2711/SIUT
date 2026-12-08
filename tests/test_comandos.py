@@ -3,6 +3,7 @@ import pytest
 
 from comandos import crear_usuario
 from conftest import hacer_login
+from Database.database import db
 from Models.models import Usuario, Alumno, Profesor, Empresa, Auditoria
 
 CLAVE = 'Temporal123'
@@ -65,7 +66,7 @@ def test_crea_empresa_nueva_y_la_liga(app, ejecutar):
     assert resultado.exit_code == 0, resultado.output
     with app.app_context():
         usuario = Usuario.query.filter_by(email='rh@tecnonova.mx').one()
-        assert Empresa.query.get(usuario.empresa_id).nombre == 'TecnoNova'
+        assert db.session.get(Empresa, usuario.empresa_id).nombre == 'TecnoNova'
 
 
 def test_empresa_existente_se_reutiliza(app, ejecutar, crear_empresa):

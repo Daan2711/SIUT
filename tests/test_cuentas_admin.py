@@ -5,6 +5,7 @@ import pytest
 
 import servicios.cuentas as servicio_cuentas
 from conftest import hacer_login
+from Database.database import db
 from Models.models import Usuario, Alumno, Profesor, Empresa, Auditoria
 
 CLAVE = 'Temporal123'
@@ -90,7 +91,7 @@ def test_crea_empresa_y_la_liga(app, administrador):
 
 
 def db_empresa(empresa_id):
-    return Empresa.query.get(empresa_id).nombre
+    return db.session.get(Empresa, empresa_id).nombre
 
 
 def test_empresa_existente_se_reutiliza(app, administrador, crear_empresa):
