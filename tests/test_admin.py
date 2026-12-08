@@ -33,7 +33,7 @@ def test_healthz_responde_503_si_la_base_falla(anon, monkeypatch, caplog):
 # --- Página de inicio por rol ------------------------------------------------
 @pytest.mark.parametrize('fixture, destino', [
     ('alumno', '/index.html'),
-    ('reclutador', '/vacantes-publicadas.html'),
+    ('reclutador', '/panel-admin.html'),        # su Panel (dashboard), compartido con el administrador
     ('administrador', '/panel-admin.html'),
 ])
 def test_login_indica_la_pagina_de_inicio_del_rol(request, app, fixture, destino):
@@ -44,7 +44,8 @@ def test_login_indica_la_pagina_de_inicio_del_rol(request, app, fixture, destino
 
 
 # --- Páginas del administrador -----------------------------------------------
-@pytest.mark.parametrize('pagina', ['/panel-admin.html', '/sugerencias-admin.html'])
+# panel-admin.html es el Panel de Administrador y Empresa: ver tests/test_dashboard.py
+@pytest.mark.parametrize('pagina', ['/sugerencias-admin.html'])
 def test_paginas_de_admin_solo_para_administrador(alumno, reclutador, administrador, anon, pagina):
     assert anon.get(pagina).headers['Location'].endswith('/login')
     assert alumno.get(pagina).headers['Location'].endswith('/index.html')

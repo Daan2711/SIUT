@@ -4,6 +4,39 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Dashboard de inicio por rol (2026-12-07)
+
+#### Agregado
+- **`GET /api/dashboard`: un resumen con datos reales según el rol de la sesión.** El rol y la empresa se leen de la base de datos (`usuario_en_sesion` / `perfil_de_carga`), no del navegador, y el endpoint no acepta parámetros. Las cifras se calculan en el servidor con `func.count` / `GROUP BY` y los listados traen como máximo 5 elementos, solo con los campos indispensables: sin correos, teléfonos, matrículas, CV ni hashes. Sin sesión responde 401 (también si la cuenta se dio de baja); con el cambio de contraseña pendiente, 403. Reutiliza `filtro_vacantes_visibles` (cada empresa ve solo lo suyo) y los estados válidos de postulaciones y sugerencias. No hay migraciones ni cambios de esquema. — `Controllers/dashboardController.py` (nuevo), `app.py`
+  - **Alumno:** vacantes disponibles, postulaciones (total, en proceso = Recibida + En revisión, aceptadas, rechazadas), las 5 más recientes con su estado (incluso si la vacante se cerró) y los eventos con inscripción abierta (publicados y activos, la misma regla que la inscripción), indicando si ya está inscrito.
+  - **Empresa:** vacantes publicadas (activas o no), activas, postulaciones recibidas, pendientes de revisión (estado Recibida), las vacantes recientes con su número de postulaciones y los candidatos recientes (solo nombre, vacante, estado y fecha).
+  - **Administrador:** alumnos con cuenta activa, empresas con cuenta activa (y aparte las del catálogo), vacantes activas (y por área), postulaciones por estado, sugerencias por estado (pendientes = Recibida + En revisión) e inscripciones a eventos (total, sin confirmar y por evento).
+  - **Profesor:** solo nombre y rol. Ese perfil todavía no tiene funciones web propias.
+- **Inicio (`index.html`) como dashboard del Alumno.** Muestra un saludo con el nombre, 4 tarjetas de cifras, «Mis postulaciones recientes», «Eventos con inscripción abierta» (con «Inscríbete», que lleva a `inscripcion.html?evento=<título>`, o «Inscrito»), accesos rápidos (Mi horario, Maestros, Empleos, Buzón y Soporte) y el carrusel, ahora más bajo y con texto alternativo. El Profesor ve una bienvenida y los mismos accesos. El Administrador y la Empresa ven un enlace a su Panel. Cada sección se muestra según `<body data-rol>` con reglas `data-vista` en el CSS. — `Frontend/index.html`, `Frontend/js/inicio.js` (nuevo)
+- **Funciones comunes del dashboard:** carga con manejo de 401, cifras, listas con estado vacío, gráficas de barras hechas con HTML y CSS (sin librerías, compatibles con la CSP) y aviso de error con «Reintentar». Todo se pinta con `textContent`. — `Frontend/js/dashboard.js` (nuevo)
+- **Estilos del dashboard** con la misma paleta del sitio (verde `#0b9282`, blanco y neutros): tarjetas con ícono, marcadores de carga en lugar de cifras, etiquetas de estado, gráficas, accesos rápidos y diseño responsive en 3 anchos (columnas que se reacomodan a 900, 600 y 380 px). Respeta `prefers-reduced-motion`. — `Frontend/css/style.css`
+
+#### Cambiado
+- **El Panel (`panel-admin.html`) ahora es de Administrador y de Empresa.** Pasó de `PAGINAS_ADMINISTRADOR` a `PAGINAS_RECLUTADOR`, y cada rol ve solo su sección (`data-solo-admin` / `data-solo-empresa`). Las demás páginas de administración (sugerencias, cuentas, inscripciones) y sus APIs siguen siendo solo del Administrador. — `app.py`, `Frontend/panel-admin.html`
+- **El Panel del Administrador** muestra 6 tarjetas (se agregan alumnos y empresas registradas), 4 gráficas (postulaciones y sugerencias por estado, vacantes por área, inscripciones por evento) y accesos rápidos a todas sus funciones. **`panel-admin.js` hace una sola petición** en lugar de descargar 4 listados completos para contarlos en el navegador; uno de ellos traía correo y teléfono de cada candidato. — `Frontend/panel-admin.html`, `Frontend/js/panel-admin.js`
+- **La Empresa entra a su Panel al iniciar sesión** (antes, a Vacantes publicadas). Tiene «Panel» en su menú y el logo lleva ahí. — `Controllers/vacantesController.py` (`pagina_inicio`), `Frontend/panel-admin.html`, `Frontend/vacantes-publicadas.html`, `Frontend/cargar-vacantes.html`, `Frontend/postulaciones-recibidas.html`
+
+#### Quitado
+- **Las tarjetas de eventos escritas a mano en el inicio** (Hackathon, UT Canta 2026 y Club Música). Ahora los eventos vienen de la base de datos. `inscripcion.html` no cambia.
+
+#### Pruebas
+- **Nuevas (`tests/test_dashboard.py`, 39 pruebas):**
+  - acceso: 401 sin sesión o con la cuenta dada de baja; 403 con el cambio de contraseña pendiente; 405 con POST; un `?rol=` no cambia nada;
+  - cifras de cada rol comparadas con datos conocidos, y las del Administrador comparadas también con los listados existentes;
+  - separación: entre dos empresas y entre dos alumnos;
+  - la respuesta no incluye datos personales y los listados tienen como máximo 5 elementos;
+  - permisos del Panel por rol, y «Panel» en el menú de la Empresa;
+  - páginas: secciones por rol en el CSS, orden de los scripts, sin JavaScript dentro del HTML, sin cifras de ejemplo, sin `innerHTML`, y el Panel ya no descarga listados;
+  - el nombre del saludo se escapa.
+- **Ajustadas** al nuevo comportamiento: el destino de la Empresa tras el login, los permisos de `panel-admin.html` y los eventos del inicio. — `tests/test_admin.py`, `tests/test_seguridad.py`
+- **Resultado:** 535 pruebas pasan (con `PYTHONIOENCODING=utf-8`; sin esa variable, `test_diagnostico.py::test_sin_database_url_se_detiene_con_codigo_2` falla en Windows por la codificación de la consola, un problema anterior a este cambio).
+- **Verificado en Edge headless (local, SQLite con datos de prueba)** con los 4 roles a 1366, 768 y 390 px: las cifras coinciden con los datos sembrados, no hay desborde horizontal y la consola queda sin errores.
+
 ### Corregido: validación del teléfono en el navegador (2026-11-12)
 
 #### Corregido

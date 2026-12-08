@@ -65,7 +65,7 @@ def pagina_inicio(usuario):
     if perfil == PERFIL_ADMINISTRADOR:
         return '/panel-admin.html'
     if perfil == PERFIL_EMPRESA:
-        return '/vacantes-publicadas.html'
+        return '/panel-admin.html'   # su Panel (dashboard), compartido con el administrador
     return '/index.html'
 
 
