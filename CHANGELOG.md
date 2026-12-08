@@ -4,6 +4,16 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Cambiado: sin APIs heredadas de SQLAlchemy en las pruebas (2026-12-07)
+
+#### Cambiado
+- **`Query.get()` → `db.session.get()`** en las 2 pruebas que aún lo usaban (la app ya usaba `db.session.get`). `Query.get()` es una API heredada en SQLAlchemy 2.0 y emitía `LegacyAPIWarning`, que pasaba inadvertido porque `pytest.ini` ignora los `DeprecationWarning`. — `tests/test_comandos.py`, `tests/test_cuentas_admin.py`
+- **`pytest.ini` convierte `sqlalchemy.exc.LegacyAPIWarning` en error.** Si se vuelve a usar una API heredada de SQLAlchemy, la prueba falla en lugar de ocultarse. Los demás `DeprecationWarning` se siguen ignorando como antes. — `pytest.ini`
+
+#### Pruebas
+- Las 540 pruebas pasan, también con `-W error::DeprecationWarning` (antes fallaban 2).
+- Verificado que la regla nueva funciona: una prueba temporal con `Empresa.query.get(1)` falló con `LegacyAPIWarning` (se borró después).
+
 ### Seguridad: pytest actualizado (2026-12-07)
 
 #### Seguridad
