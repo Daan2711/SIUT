@@ -4,6 +4,14 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Seguridad: pytest actualizado (2026-12-07)
+
+#### Seguridad
+- **pytest 8.4.2 → 9.2.0** (solo desarrollo y pruebas). Corrige PYSEC-2026-1845: en UNIX, pytest usaba directorios `/tmp/pytest-of-{usuario}` que otro usuario local podía aprovechar. No afectaba al entorno Windows ni a producción, que no instala pytest (`requirements.txt` no cambia). Las pruebas y `pytest.ini` no requirieron cambios. — `requirements-dev.txt`
+
+#### Pruebas
+- Las 540 pruebas pasan con pytest 9.2.0; `pip check` no reporta conflictos y `pip-audit -r requirements-dev.txt` ya no encuentra vulnerabilidades conocidas.
+
 ### Seguridad: Flask y Werkzeug actualizados (2026-12-07)
 
 #### Seguridad
