@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de administración | SIUT</title>
+  <title>Panel | SIUT</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
@@ -12,7 +12,7 @@
 <body>
   <header class="encabezado">
     <a class="logo" href="panel-admin.html" aria-label="Ir al panel" data-solo-admin><img src="img/logo.png" alt="UTSC"></a>
-    <a class="logo" href="vacantes-publicadas.html" aria-label="Ir a mis vacantes" data-solo-empresa><img src="img/logo.png" alt="UTSC"></a>
+    <a class="logo" href="panel-admin.html" aria-label="Ir al panel" data-solo-empresa><img src="img/logo.png" alt="UTSC"></a>
     <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menuPrincipal"><span></span><span></span><span></span></button>
     <nav id="menuPrincipal" class="nav-principal" aria-label="Gestión">
         <a href="panel-admin.html" data-icono="panel" class="activo" aria-current="page" data-solo-admin>Panel</a>
@@ -32,6 +32,7 @@
           </div>
         </div>
         <a href="nueva-cuenta.html" data-icono="cuentas" data-solo-admin>Cuentas</a>
+        <a href="panel-admin.html" data-icono="panel" class="activo" aria-current="page" data-solo-empresa>Panel</a>
         <a href="vacantes-publicadas.html" data-icono="vacantes" data-solo-empresa>Vacantes</a>
         <a href="cargar-vacantes.html" data-icono="publicar" data-solo-empresa>Publicar</a>
         <a href="postulaciones-recibidas.html" data-icono="postulaciones" data-solo-empresa>Postulaciones</a>
@@ -50,60 +51,147 @@
     </div>
   </header>
 
-  <main class="empleos-page">
-    <section class="empleos-hero">
+  <!-- PANEL (dashboard) de Administrador y Empresa: datos de GET /api/dashboard (js/panel-admin.js) -->
+  <main id="dashboard" class="empleos-page dash" aria-busy="true">
+    <section class="empleos-hero dash-hero">
       <div>
-        <p class="empleos-eyebrow">ADMINISTRACIÓN SIUT</p>
-        <h1>Panel de administración</h1>
-        <p>Resumen de la bolsa de empleo, del buzón de sugerencias y de las inscripciones a eventos.</p>
+        <p class="empleos-eyebrow" data-solo-admin>ADMINISTRACIÓN SIUT</p>
+        <p class="empleos-eyebrow" data-solo-empresa>BOLSA DE EMPLEO UTSC</p>
+        <h1>Hola, Nombre del Alumno</h1>
+        <p data-solo-admin>Resumen de la comunidad, la bolsa de empleo, el buzón de sugerencias y las inscripciones a eventos.</p>
+        <p data-solo-empresa>Resumen de las vacantes y postulaciones de <strong id="nombreEmpresa">tu empresa</strong>.</p>
+      </div>
+      <p id="fechaHoy" class="dash-fecha"></p>
+    </section>
+
+    <p id="avisoPanel" class="dash-error" role="alert" hidden></p>
+
+    <!-- ============================ ADMINISTRADOR ============================ -->
+    <section class="dash-kpis dash-kpis--seis" aria-label="Resumen" data-solo-admin>
+      <div class="dash-kpi" data-icono="cuentas">
+        <span class="dash-kpi-etiqueta">Alumnos registrados</span>
+        <strong id="totalAlumnos" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">cuentas activas</span>
+      </div>
+      <div class="dash-kpi" data-icono="comunidad">
+        <span class="dash-kpi-etiqueta">Empresas registradas</span>
+        <strong id="totalEmpresas" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span id="notaEmpresas" class="dash-kpi-nota"></span>
+      </div>
+      <a class="dash-kpi" href="vacantes-publicadas.html" data-icono="vacantes">
+        <span class="dash-kpi-etiqueta">Vacantes activas</span>
+        <strong id="totalVacantes" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">publicadas en la bolsa</span>
+      </a>
+      <a class="dash-kpi" href="postulaciones-recibidas.html" data-icono="postulaciones">
+        <span class="dash-kpi-etiqueta">Postulaciones</span>
+        <strong id="totalPostulaciones" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span id="notaPostulacionesAdmin" class="dash-kpi-nota"></span>
+      </a>
+      <a class="dash-kpi" href="sugerencias-admin.html" data-icono="sugerencias">
+        <span class="dash-kpi-etiqueta">Sugerencias por atender</span>
+        <strong id="totalPendientes" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">recibidas o en revisión</span>
+      </a>
+      <a class="dash-kpi" href="inscripciones-eventos.html" data-icono="eventos">
+        <span class="dash-kpi-etiqueta">Inscripciones por revisar</span>
+        <strong id="totalInscripciones" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span id="notaInscripciones" class="dash-kpi-nota"></span>
+      </a>
+    </section>
+
+    <section class="dash-graficas" aria-label="Estadísticas" data-solo-admin>
+      <div class="dash-seccion">
+        <div class="dash-seccion-cabecera"><h2>Postulaciones por estado</h2><a href="postulaciones-recibidas.html">Ver todas</a></div>
+        <div id="graficaPostulaciones"><ul class="dash-lista"><li class="dash-esqueleto"></li></ul></div>
+      </div>
+      <div class="dash-seccion">
+        <div class="dash-seccion-cabecera"><h2>Sugerencias por estado</h2><a href="sugerencias-admin.html">Ver buzón</a></div>
+        <div id="graficaSugerencias"><ul class="dash-lista"><li class="dash-esqueleto"></li></ul></div>
+      </div>
+      <div class="dash-seccion">
+        <div class="dash-seccion-cabecera"><h2>Vacantes activas por área</h2><a href="vacantes-publicadas.html">Ver vacantes</a></div>
+        <div id="graficaAreas"><ul class="dash-lista"><li class="dash-esqueleto"></li></ul></div>
+      </div>
+      <div class="dash-seccion">
+        <div class="dash-seccion-cabecera"><h2>Inscripciones por evento</h2><a href="inscripciones-eventos.html">Ver inscripciones</a></div>
+        <div id="graficaEventos"><ul class="dash-lista"><li class="dash-esqueleto"></li></ul></div>
       </div>
     </section>
 
-    <section class="empleos-grid panel-resumen" aria-label="Resumen">
-      <a class="vacante-card panel-tarjeta" href="vacantes-publicadas.html">
-        <span class="vacante-area">BOLSA DE EMPLEO</span>
-        <strong id="totalVacantes" class="panel-cifra">…</strong>
-        <span>vacantes activas</span>
-      </a>
-      <a class="vacante-card panel-tarjeta" href="postulaciones-recibidas.html">
-        <span class="vacante-area">CANDIDATOS</span>
-        <strong id="totalPostulaciones" class="panel-cifra">…</strong>
-        <span>postulaciones recibidas</span>
-      </a>
-      <a class="vacante-card panel-tarjeta" href="sugerencias-admin.html">
-        <span class="vacante-area">BUZÓN</span>
-        <strong id="totalPendientes" class="panel-cifra">…</strong>
-        <span>sugerencias por atender (recibidas o en revisión)</span>
-      </a>
-      <a class="vacante-card panel-tarjeta" href="inscripciones-eventos.html">
-        <span class="vacante-area">EVENTOS</span>
-        <strong id="totalInscripciones" class="panel-cifra">…</strong>
-        <span>inscripciones a eventos por revisar</span>
-      </a>
-      <a class="vacante-card panel-tarjeta" href="cargar-vacantes.html">
-        <span class="vacante-area">PUBLICAR</span>
-        <strong class="panel-cifra">+</strong>
-        <span>cargar una nueva vacante</span>
-      </a>
-      <a class="vacante-card panel-tarjeta" href="nueva-cuenta.html">
-        <span class="vacante-area">CUENTAS</span>
-        <strong class="panel-cifra">+</strong>
-        <span>dar de alta a un alumno, profesor o empresa</span>
-      </a>
+    <section aria-labelledby="tituloAccesosAdmin" data-solo-admin>
+      <h2 id="tituloAccesosAdmin" class="dash-titulo-bloque">Accesos rápidos</h2>
+      <nav class="dash-accesos" aria-label="Accesos rápidos">
+        <a class="dash-acceso" href="vacantes-publicadas.html" data-icono="vacantes"><span>Vacantes publicadas<small>Editar o dar de baja</small></span></a>
+        <a class="dash-acceso" href="cargar-vacantes.html" data-icono="publicar"><span>Cargar vacante<small>Publicar una nueva</small></span></a>
+        <a class="dash-acceso" href="postulaciones-recibidas.html" data-icono="postulaciones"><span>Postulaciones<small>Candidatos y CV</small></span></a>
+        <a class="dash-acceso" href="sugerencias-admin.html" data-icono="sugerencias"><span>Sugerencias<small>Responder el buzón</small></span></a>
+        <a class="dash-acceso" href="inscripciones-eventos.html" data-icono="eventos"><span>Inscripciones<small>Eventos universitarios</small></span></a>
+        <a class="dash-acceso" href="nueva-cuenta.html" data-icono="cuentas"><span>Nueva cuenta<small>Alumno, profesor o empresa</small></span></a>
+      </nav>
     </section>
 
-    <p id="avisoPanel" class="sin-resultados" hidden></p>
-
-    <section class="empleos-search-panel panel-nota">
+    <section class="dash-nota" data-solo-admin>
       <h2>Alta de cuentas</h2>
       <p>Las cuentas de alumnos, profesores y empresas se crean en <a href="nueva-cuenta.html">Nueva cuenta</a>.
         Los administradores solo se crean con el comando <code>flask crear-usuario</code>
         (ver <code>docs/DESPLIEGUE_RENDER.md</code>).
         Cada cuenta nueva debe cambiar su contraseña en el primer inicio de sesión.</p>
     </section>
+
+    <!-- =============================== EMPRESA =============================== -->
+    <section class="dash-kpis" aria-label="Resumen de la empresa" data-solo-empresa>
+      <a class="dash-kpi" href="vacantes-publicadas.html" data-icono="vacantes">
+        <span class="dash-kpi-etiqueta">Vacantes publicadas</span>
+        <strong id="empresaVacantes" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">en total, activas o no</span>
+      </a>
+      <a class="dash-kpi" href="vacantes-publicadas.html" data-icono="publicar">
+        <span class="dash-kpi-etiqueta">Vacantes activas</span>
+        <strong id="empresaActivas" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">visibles para los alumnos</span>
+      </a>
+      <a class="dash-kpi" href="postulaciones-recibidas.html" data-icono="postulaciones">
+        <span class="dash-kpi-etiqueta">Postulaciones recibidas</span>
+        <strong id="empresaPostulaciones" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span id="notaEmpresaPostulaciones" class="dash-kpi-nota"></span>
+      </a>
+      <a class="dash-kpi" href="postulaciones-recibidas.html" data-icono="horario">
+        <span class="dash-kpi-etiqueta">Pendientes de revisión</span>
+        <strong id="empresaSinRevisar" class="dash-kpi-cifra dash-cargando">…</strong>
+        <span class="dash-kpi-nota">aún sin marcar como recibidas</span>
+      </a>
+    </section>
+
+    <div class="dash-columnas" data-solo-empresa>
+      <section class="dash-seccion" aria-labelledby="tituloVacantesRecientes">
+        <div class="dash-seccion-cabecera">
+          <h2 id="tituloVacantesRecientes">Vacantes recientes</h2>
+          <a href="vacantes-publicadas.html">Ver todas</a>
+        </div>
+        <div id="listaVacantesEmpresa"><ul class="dash-lista"><li class="dash-esqueleto"></li><li class="dash-esqueleto"></li></ul></div>
+      </section>
+      <section class="dash-seccion" aria-labelledby="tituloCandidatos">
+        <div class="dash-seccion-cabecera">
+          <h2 id="tituloCandidatos">Candidatos recientes</h2>
+          <a href="postulaciones-recibidas.html">Ver postulaciones</a>
+        </div>
+        <div id="listaCandidatos"><ul class="dash-lista"><li class="dash-esqueleto"></li><li class="dash-esqueleto"></li></ul></div>
+      </section>
+    </div>
+
+    <section aria-labelledby="tituloAccesosEmpresa" data-solo-empresa>
+      <h2 id="tituloAccesosEmpresa" class="dash-titulo-bloque">Accesos rápidos</h2>
+      <nav class="dash-accesos" aria-label="Accesos rápidos">
+        <a class="dash-acceso" href="cargar-vacantes.html" data-icono="publicar"><span>Cargar vacante<small>Publicar una nueva</small></span></a>
+        <a class="dash-acceso" href="vacantes-publicadas.html" data-icono="vacantes"><span>Vacantes publicadas<small>Editar o dar de baja</small></span></a>
+        <a class="dash-acceso" href="postulaciones-recibidas.html" data-icono="postulaciones"><span>Postulaciones recibidas<small>Candidatos y CV</small></span></a>
+      </nav>
+    </section>
   </main>
 
   <script src="js/csrf.js"></script>
+  <script src="js/dashboard.js"></script>
   <script src="js/panel-admin.js"></script>
   <script src="js/nav.js"></script>
 </body>
