@@ -4,6 +4,14 @@ Todos los cambios relevantes de SIUT se documentan en este archivo.
 
 ## [Sin publicar]
 
+### Corregido: prueba del diagnóstico en Windows (2026-12-07)
+
+#### Corregido
+- **`test_sin_database_url_se_detiene_con_codigo_2` fallaba en Windows.** La prueba ejecuta `scripts/diagnostico_neon.py` como subproceso y lee su salida de error como UTF-8. Cuando la salida va a una tubería, Windows escribe en cp1252, y la «ó» de «No se revisó nada» (byte `0xf3`) no es UTF-8 válido. Por eso `stderr` llegaba como `None`. Ahora la prueba pasa `PYTHONIOENCODING=utf-8` al subproceso. El script no cambia. — `tests/test_diagnostico.py`
+
+#### Pruebas
+- La suite completa (540 pruebas) pasa sin definir `PYTHONIOENCODING` en la terminal; antes hacía falta.
+
 ### Dashboard de inicio por rol (2026-12-07)
 
 #### Agregado

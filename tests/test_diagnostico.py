@@ -51,6 +51,9 @@ def test_no_consulta_columnas_con_datos_personales():
 
 def test_sin_database_url_se_detiene_con_codigo_2(tmp_path):
     entorno = {k: v for k, v in os.environ.items() if k != 'DATABASE_URL'}
+    # La salida se lee como UTF-8: sin esto, en Windows el subproceso escribe en
+    # cp1252 (la «ó» de «revisó» no es UTF-8 válido) y stderr llega como None.
+    entorno['PYTHONIOENCODING'] = 'utf-8'
     # Se copia el script a una carpeta sin .env para que no lea el del repositorio
     destino = tmp_path / 'scripts'
     destino.mkdir()
